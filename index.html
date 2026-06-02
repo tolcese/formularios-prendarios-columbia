@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Formulario 03 — Banco Columbia</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#f0f2f5;min-height:100vh;padding:0 0 40px;}
+.wrap{max-width:860px;margin:0 auto;padding:14px 12px 40px;}
+
+.hdr{background:linear-gradient(135deg,#1a1a5c,#e31837);padding:14px 20px;display:flex;justify-content:space-between;align-items:center;border-radius:10px;margin-bottom:14px;}
+.hdr-title{color:#fff;font-size:17px;font-weight:600;font-family:monospace;letter-spacing:.5px;}
+.hdr-sub{color:rgba(255,255,255,.75);font-size:10px;margin-top:2px;}
+.hdr-btns{display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
+.btn-print{background:#fff;color:#e31837;border:none;padding:9px 20px;border-radius:6px;cursor:pointer;font-size:13px;font-weight:700;transition:background .15s;}
+.btn-print:hover{background:#ffe0e4;}
+.btn-sec{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.4);padding:9px 15px;border-radius:6px;cursor:pointer;font-size:11px;transition:background .15s;}
+.btn-sec:hover{background:rgba(255,255,255,.28);}
+.btn-green{background:#1a7a3a;color:#fff;border:none;padding:9px 15px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:600;}
+.btn-green:hover{background:#155e2d;}
+
+/* Banco pre-cargado */
+.bank-card{background:#eef3ff;border:1.5px solid #1e4492;border-radius:10px;padding:14px 16px;margin-bottom:12px;}
+.bank-card-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.bank-badge{display:flex;align-items:center;gap:8px;}
+.badge-d{background:#1e4492;color:#fff;width:22px;height:22px;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;flex-shrink:0;font-family:monospace;}
+.bank-title{font-size:11px;font-weight:700;color:#1e4492;text-transform:uppercase;letter-spacing:.9px;}
+.bank-name{font-size:15px;font-weight:700;color:#1a1a5c;margin-bottom:4px;}
+.bank-data{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:11px;color:#4a5a7a;}
+.bank-data span{display:flex;gap:4px;align-items:center;}
+.bank-data b{color:#1a1a5c;}
+.btn-unlock{background:rgba(30,68,146,.1);color:#1e4492;border:1px solid #1e4492;padding:5px 12px;border-radius:5px;cursor:pointer;font-size:10px;font-weight:600;}
+.btn-unlock:hover{background:rgba(30,68,146,.18);}
+#d-edit{display:none;}
+#d-edit.show{display:block;}
+
+.saved-panel{background:#fff;border:1px solid #dde3ef;border-radius:10px;padding:16px 18px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.06);}
+.saved-panel h3{font-size:12px;font-weight:600;color:#1e4492;text-transform:uppercase;letter-spacing:.7px;margin-bottom:12px;padding-bottom:6px;border-bottom:1.5px solid #1e4492;}
+.saved-list{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;}
+.saved-item{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#f4f7ff;border:1px solid #c8d6f0;border-radius:6px;}
+.saved-item-name{flex:1;font-size:13px;color:#1a2340;font-weight:500;}
+.saved-item-date{font-size:10px;color:#8899bb;margin-right:4px;}
+.btn-load{background:#1e4492;color:#fff;border:none;padding:5px 12px;border-radius:4px;cursor:pointer;font-size:11px;font-weight:600;}
+.btn-load:hover{background:#163578;}
+.btn-del{background:#c0392b;color:#fff;border:none;padding:5px 10px;border-radius:4px;cursor:pointer;font-size:11px;font-weight:600;}
+.btn-del:hover{background:#a93226;}
+.saved-empty{font-size:12px;color:#a0aabf;font-style:italic;padding:6px 0;}
+.save-row{display:flex;gap:8px;align-items:center;}
+.save-row input{flex:1;padding:7px 10px;border:1.5px solid #4a7bc8;border-radius:5px;font-size:13px;color:#1a2340;background:#f8faff;}
+.save-row input:focus{outline:none;border-color:#1e4492;box-shadow:0 0 0 3px rgba(30,68,146,.15);}
+.save-row input::placeholder{color:#aab4cc;}
+
+.card{background:#fff;border:1px solid #dde3ef;border-radius:10px;padding:16px 18px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.06);}
+.sec-hdr{display:flex;align-items:center;gap:8px;border-bottom:1.5px solid #1e4492;padding-bottom:6px;margin-bottom:14px;}
+.badge{background:#1e4492;color:#fff;width:22px;height:22px;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;flex-shrink:0;font-family:monospace;}
+.sec-title{font-size:11px;font-weight:600;color:#1e4492;text-transform:uppercase;letter-spacing:.9px;}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:4px;}
+.fld{display:flex;flex-direction:column;margin-bottom:9px;}
+.fld.w-full{flex:1 1 100%;}
+.fld.w-auto{flex:1 1 150px;}
+.fld.w-md{flex:0 0 140px;}
+.fld.w-sm{flex:0 0 90px;}
+.fld.w-xs{flex:0 0 62px;}
+.fld label{font-size:9px;color:#6b7a99;margin-bottom:3px;text-transform:uppercase;letter-spacing:.55px;font-weight:600;}
+.fld input,.fld select{padding:6px 8px;border:1.5px solid #4a7bc8;border-radius:5px;font-size:12px;font-family:'Courier New',monospace;background:#f8faff;color:#1a2340;width:100%;transition:border-color .15s,box-shadow .15s;}
+.fld input:focus,.fld select:focus{outline:none;border-color:#1e4492;background:#fff;box-shadow:0 0 0 3px rgba(30,68,146,.15);}
+.fld input::placeholder{color:#aab4cc;font-size:10px;font-family:'Segoe UI',Arial,sans-serif;}
+.radio-row{display:flex;gap:18px;margin-top:4px;}
+.radio-row label{font-size:12px;display:flex;align-items:center;gap:5px;cursor:pointer;color:#1a2340;}
+.chk-row{font-size:11px;display:flex;align-items:center;gap:6px;cursor:pointer;margin-bottom:10px;color:#6b7a99;}
+.note{font-size:10px;color:#a0aabf;font-style:italic;margin-bottom:10px;}
+
+#calib-panel{display:none;}
+#calib-panel.show{display:block;}
+.calib-card{background:#fffbe6;border:1px solid #f0c040;border-radius:10px;padding:16px 18px;margin-bottom:12px;}
+.calib-card h3{font-size:14px;font-weight:600;color:#7a5c00;margin-bottom:8px;}
+.calib-card p{font-size:11px;color:#7a5c00;margin-bottom:14px;line-height:1.6;}
+.calib-tip{background:#fff8d6;border:1px solid #e8c840;border-radius:6px;padding:12px 14px;font-size:11px;color:#6b5000;line-height:1.8;margin-top:14px;}
+.calib-grid{display:flex;gap:22px;flex-wrap:wrap;}
+.calib-field label{font-size:9px;color:#7a5c00;text-transform:uppercase;letter-spacing:.5px;font-weight:600;margin-bottom:3px;display:block;}
+.calib-field input[type=range]{width:160px;display:block;margin-bottom:4px;}
+.calib-field input[type=number]{width:70px;padding:4px 6px;border:1px solid #c0a030;border-radius:4px;font-size:12px;font-family:'Courier New',monospace;}
+
+.toast{position:fixed;bottom:24px;right:24px;background:#1a7a3a;color:#fff;padding:10px 20px;border-radius:8px;font-size:13px;font-weight:600;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9999;}
+.toast.show{opacity:1;}
+.footer-note{text-align:center;font-size:10px;color:#a0aabf;padding:16px 0 0;}
+
+@media print{
+  *{visibility:hidden!important;}
+  #f03p,#f03p *{visibility:visible!important;}
+  #f03p{display:block!important;position:fixed!important;top:0!important;left:0!important;width:210mm!important;height:297mm!important;z-index:99999!important;background:transparent!important;}
+  @page{size:A4;margin:0;}
+}
+#f03p{display:none;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hdr">
+    <div>
+      <div class="hdr-title">FORMULARIO 03 · BANCO COLUMBIA</div>
+      <div class="hdr-sub">Solicitud de Inscripción · Contrato Prendario · Dec. 15348/46 — Ley 12962</div>
+    </div>
+    <div class="hdr-btns">
+      <button class="btn-sec" onclick="toggleCalib()">⚙ Calibrar</button>
+      <button class="btn-sec" onclick="toggleSaved()">📂 Formularios</button>
+      <button class="btn-sec" onclick="nuevoForm()">＋ Nuevo</button>
+      <button class="btn-print" onclick="window.print()">🖨 IMPRIMIR</button>
+    </div>
+  </div>
+
+  <!-- FORMULARIOS GUARDADOS -->
+  <div id="saved-panel" class="saved-panel" style="display:none;">
+    <h3>📂 Formularios guardados</h3>
+    <div id="saved-list" class="saved-list"></div>
+    <div style="font-size:11px;color:#6b7a99;margin-bottom:8px;font-weight:600;">Guardar formulario actual como:</div>
+    <div class="save-row">
+      <input type="text" id="save-name" placeholder="Ej: Ludueña Marcos — AA773UN" onkeydown="if(event.key==='Enter')guardar()">
+      <button class="btn-green" onclick="guardar()">💾 Guardar</button>
+    </div>
+  </div>
+
+  <!-- CALIBRACIÓN -->
+  <div id="calib-panel">
+    <div class="calib-card">
+      <h3>⚙ Calibración de impresión</h3>
+      <p>Si los textos no caen bien en los espacios, ajustá estos valores.<br>
+      <strong>Primero imprimí en papel blanco</strong>, superponélo al formulario mirándolo a contraluz y medí el corrimiento.</p>
+      <div class="calib-grid">
+        <div class="calib-field">
+          <label>Ajuste horizontal (mm) <span id="lox">0</span></label>
+          <input type="range" min="-15" max="15" step="0.5" value="0" id="ox" oninput="updCalib()">
+          <input type="number" step="0.5" value="0" id="ox2" oninput="syncCalib('ox')">
+        </div>
+        <div class="calib-field">
+          <label>Ajuste vertical (mm) <span id="loy">0</span></label>
+          <input type="range" min="-15" max="15" step="0.5" value="0" id="oy" oninput="updCalib()">
+          <input type="number" step="0.5" value="0" id="oy2" oninput="syncCalib('oy')">
+        </div>
+        <div class="calib-field">
+          <label>Tamaño fuente (pt) <span id="lfz">7.5</span></label>
+          <input type="range" min="5" max="11" step="0.5" value="7.5" id="fz" oninput="updCalib()">
+          <input type="number" step="0.5" value="7.5" id="fz2" oninput="syncCalib('fz')">
+        </div>
+      </div>
+      <div class="calib-tip">
+        <strong>Pasos:</strong><br>
+        1. Completá algunos campos de prueba<br>
+        2. Poné una hoja A4 <em>en blanco</em> en la impresora → clic en <strong>🖨 IMPRIMIR</strong><br>
+        3. Superponéla sobre el formulario real a contraluz<br>
+        4. Medí el corrimiento en mm y ajustá arriba (negativo = izquierda/arriba)
+      </div>
+    </div>
+  </div>
+
+  <!-- SECCIÓN A -->
+  <div class="card">
+    <div class="sec-hdr"><div class="badge">A</div><span class="sec-title">Datos generales del contrato</span></div>
+    <div class="row">
+      <div class="fld w-xs"><label>Día</label><input id="a_dia" maxlength="2" placeholder="DD" oninput="upd(this)"></div>
+      <div class="fld w-xs"><label>Mes</label><input id="a_mes" maxlength="2" placeholder="MM" oninput="upd(this)"></div>
+      <div class="fld w-xs"><label>Año</label><input id="a_anio" maxlength="4" placeholder="AAAA" oninput="upd(this)"></div>
+      <div class="fld w-md"><label>Dominio / Nº chapa patente</label><input id="a_dom" placeholder="Ej: AA773UN" oninput="upd(this)"></div>
+      <div class="fld w-auto"><label>Monto del contrato ($)</label><input id="a_monto" placeholder="Ej: 14.665.572,72" oninput="upd(this)"></div>
+    </div>
+  </div>
+
+  <!-- SECCIÓN D — BANCO COLUMBIA (PRE-CARGADO) -->
+  <div class="bank-card">
+    <div class="bank-card-hdr">
+      <div class="bank-badge">
+        <div class="badge-d">D</div>
+        <span class="bank-title">Identificación del acreedor</span>
+      </div>
+      <button class="btn-unlock" onclick="toggleDEdit()">✏ Editar datos del banco</button>
+    </div>
+    <div class="bank-name">BANCO COLUMBIA S.A.</div>
+    <div class="bank-data">
+      <span><b>CUIT:</b> 30-51763749-8</span>
+      <span><b>IGJ:</b> N° 45 · F° 432 · L° 69 · T° A Soc. x Acc.</span>
+      <span><b>Fecha insc.:</b> 04/02/1970</span>
+      <span><b>Calle:</b> Tte. Gral. J. D. Perón 350 Piso 1 C1038AAH CABA</span>
+    </div>
+    <div id="d-edit" style="margin-top:14px;border-top:1px dashed #aabbdd;padding-top:14px;">
+      <div class="row">
+        <div class="fld w-md"><label>CUIT</label><input id="d_cuit" oninput="upd(this)"></div>
+        <div class="fld w-full"><label>Razón Social</label><input id="d_nombre" oninput="upd(this)"></div>
+      </div>
+      <div class="row">
+        <div class="fld w-full"><label>Actividad</label><input id="d_act" oninput="upd(this)"></div>
+        <div class="fld w-md"><label>Teléfono</label><input id="d_te" oninput="upd(this)"></div>
+      </div>
+      <div class="row">
+        <div class="fld w-auto"><label>Calle</label><input id="d_calle" oninput="upd(this)"></div>
+        <div class="fld w-xs"><label>Número</label><input id="d_nro" oninput="upd(this)"></div>
+        <div class="fld w-xs"><label>Piso</label><input id="d_piso" oninput="upd(this)"></div>
+        <div class="fld w-xs"><label>Dep.</label><input id="d_dep" oninput="upd(this)"></div>
+        <div class="fld w-sm"><label>Cód. Postal</label><input id="d_cp" oninput="upd(this)"></div>
+      </div>
+      <div class="row">
+        <div class="fld w-auto"><label>Localidad</label><input id="d_loc" oninput="upd(this)"></div>
+        <div class="fld w-auto"><label>Partido</label><input id="d_part" oninput="upd(this)"></div>
+        <div class="fld w-md"><label>Provincia</label><input id="d_prov" oninput="upd(this)"></div>
+      </div>
+      <div style="font-size:9px;color:#6b7a99;text-transform:uppercase;letter-spacing:.6px;font-weight:600;margin-bottom:6px;">Entes Jurídicos — Datos de inscripción (IGJ)</div>
+      <div class="row">
+        <div class="fld w-xs"><label>N°</label><input id="d_inscNro" oninput="upd(this)"></div>
+        <div class="fld w-xs"><label>F°</label><input id="d_inscF" oninput="upd(this)"></div>
+        <div class="fld w-xs"><label>L°</label><input id="d_inscL" oninput="upd(this)"></div>
+        <div class="fld w-xs"><label>Día insc.</label><input id="d_inscDia" maxlength="2" oninput="upd(this)"></div>
+        <div class="fld w-xs"><label>Mes</label><input id="d_inscMes" maxlength="2" oninput="upd(this)"></div>
+        <div class="fld w-xs"><label>Año</label><input id="d_inscAnio" maxlength="4" oninput="upd(this)"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECCIÓN E — DEUDOR -->
+  <div class="card">
+    <div class="sec-hdr"><div class="badge">E</div><span class="sec-title">Identificación del deudor</span></div>
+    <div id="e-block"></div>
+  </div>
+
+  <!-- SECCIÓN G — AUTOMOTOR -->
+  <div class="card">
+    <div class="sec-hdr"><div class="badge">G</div><span class="sec-title">Identificación del automotor</span></div>
+    <div class="note" id="dom-note">Dominio: se copia automáticamente desde sección A</div>
+    <div class="row">
+      <div class="fld w-auto"><label>Marca</label><input id="g_marca" placeholder="Ej: RENAULT" oninput="upd(this)"></div>
+      <div class="fld w-auto"><label>Tipo</label><input id="g_tipo" placeholder="Ej: SEDAN 4 PUERTAS" oninput="upd(this)"></div>
+      <div class="fld w-auto"><label>Modelo</label><input id="g_modelo" placeholder="Ej: LOGAN II 1.6 2024" oninput="upd(this)"></div>
+    </div>
+    <div class="row">
+      <div class="fld w-auto"><label>Marca del motor</label><input id="g_mmot" placeholder="Ej: RENAULT" oninput="upd(this)"></div>
+      <div class="fld w-auto"><label>Nº de motor</label><input id="g_nmot" placeholder="Nº motor" oninput="upd(this)"></div>
+    </div>
+    <div class="row">
+      <div class="fld w-auto"><label>Marca de chasis</label><input id="g_mchas" placeholder="Ej: RENAULT" oninput="upd(this)"></div>
+      <div class="fld w-auto"><label>Nº de chasis</label><input id="g_nchas" placeholder="Nº chasis" oninput="upd(this)"></div>
+    </div>
+  </div>
+
+  <!-- SECCIONES H + I -->
+  <div class="card">
+    <div class="sec-hdr"><div class="badge">H/I</div><span class="sec-title">Solicitud tipo y modalidades del contrato</span></div>
+    <div style="margin-bottom:14px;">
+      <div style="font-size:9px;color:#6b7a99;text-transform:uppercase;letter-spacing:.55px;font-weight:600;margin-bottom:6px;">H — Solicitud tipo suscripta ante el Encargado de Registro</div>
+      <div class="radio-row">
+        <label><input type="radio" name="h_si" value="SI" onchange="updR('h_si',this)"> SÍ</label>
+        <label><input type="radio" name="h_si" value="NO" checked onchange="updR('h_si',this)"> NO</label>
+      </div>
+    </div>
+    <div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start;">
+      <div>
+        <div style="font-size:9px;color:#6b7a99;text-transform:uppercase;letter-spacing:.55px;font-weight:600;margin-bottom:6px;">I — Cláusula de actualización</div>
+        <div class="radio-row">
+          <label><input type="radio" name="i_claus" value="SI" checked onchange="updR('i_claus',this)"> SÍ</label>
+          <label><input type="radio" name="i_claus" value="NO" onchange="updR('i_claus',this)"> NO</label>
+        </div>
+      </div>
+      <div class="fld w-sm"><label>Grado Nº</label><input id="i_grado" placeholder="Nº" oninput="upd(this)"></div>
+      <div>
+        <div style="font-size:9px;color:#6b7a99;text-transform:uppercase;letter-spacing:.55px;font-weight:600;margin-bottom:6px;">Concepto</div>
+        <div class="radio-row">
+          <label><input type="radio" name="i_conc" value="saldo" checked onchange="updR('i_conc',this)"> Saldo de préstamo</label>
+          <label><input type="radio" name="i_conc" value="precio" onchange="updR('i_conc',this)"> Precio</label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-note">Acreedor pre-cargado: Banco Columbia S.A. · Los formularios se guardan en este navegador</div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div id="f03p"></div>
+
+<script>
+// ---- ESTADO GLOBAL ----
+var G={
+  ox:0,oy:0,fz:7.5,
+  a_nro:'',a_dom:'',a_monto:'',a_dia:'',a_mes:'',a_anio:'',
+  // Acreedor — Banco Columbia (Ente Jurídico, siempre)
+  d_cuit:'30-51763749-8',
+  d_nombre:'BANCO COLUMBIA S.A.',
+  d_act:'SERVICIOS DE LA BANCA MINORISTA',
+  d_te:'',
+  d_calle:'TTE. GRAL. JUAN DOMINGO PERON',
+  d_nro:'350',d_piso:'1',d_dep:'',d_cp:'C1038AAH',
+  d_loc:'CABA',d_part:'',d_prov:'',
+  d_esEnt:true,
+  d_inscNro:'45',d_inscF:'432',d_inscL:'69',
+  d_inscDia:'04',d_inscMes:'02',d_inscAnio:'70',
+  // Deudor
+  e_cuit:'',e_nombre:'',e_nac:'',e_sexo:'',e_prof:'',e_te:'',e_email:'',
+  e_calle:'',e_nro:'',e_piso:'',e_dep:'',e_cp:'',e_loc:'',e_part:'',e_prov:'',
+  e_esEnt:false,e_docTipo:'1',e_docNro:'',e_docAut:'',
+  e_nacDia:'',e_nacMes:'',e_nacAnio:'',e_civil:'S',e_nupcias:'',e_conyuge:'',
+  e_inscNro:'',e_inscF:'',e_inscL:'',e_inscDia:'',e_inscMes:'',e_inscAnio:'',
+  // Automotor
+  g_marca:'',g_tipo:'',g_modelo:'',g_mmot:'',g_nmot:'',g_mchas:'',g_nchas:'',
+  // H/I
+  h_si:'NO',i_claus:'SI',i_grado:'',i_conc:'saldo'
+};
+
+// ---- POSICIONES EN MM (A4 desde esquina superior izquierda) ----
+var P={
+  // Sección A
+  a_dia:{t:48,l:133},a_mes:{t:48,l:143},a_anio:{t:48,l:153},
+  a_monto:{t:62,l:28},a_dom:{t:62,l:120},
+  // Sección D — Acreedor
+  d_cuit:{t:84,l:60},
+  d_nombre:{t:93,l:15},
+  d_act:{t:102,l:15},
+  d_te:{t:111,l:36},
+  d_calle:{t:120,l:28},
+  d_nro:{t:128,l:14},d_piso:{t:128,l:35},d_dep:{t:128,l:48},d_cp:{t:128,l:60},
+  d_loc:{t:136,l:15},
+  d_part:{t:144,l:15},d_prov:{t:144,l:62},
+  // Tipo doc X (entes no usan esto, pero por si acaso)
+  d_docX:[null,{t:155,l:14},{t:155,l:22},{t:155,l:30},{t:155,l:38},{t:155,l:46},{t:155,l:54}],
+  d_docNro:{t:163,l:15},d_docAut:{t:163,l:54},
+  d_nacDia:{t:171,l:17},d_nacMes:{t:171,l:26},d_nacAnio:{t:171,l:35},
+  d_civX:{S:{t:178,l:30},C:{t:178,l:46},V:{t:178,l:60},D:{t:178,l:73},N:{t:178,l:85}},
+  d_nupcias:{t:178,l:83},d_conyuge:{t:185,l:15},
+  // Entes Jurídicos acreedor
+  d_inscNro:{t:193,l:15},d_inscF:{t:193,l:33},d_inscL:{t:193,l:42},
+  d_inscDia:{t:193,l:60},d_inscMes:{t:193,l:68},d_inscAnio:{t:193,l:76},
+  // Sección E — Deudor (columna derecha)
+  e_cuit:{t:84,l:155},
+  e_nombre:{t:93,l:110},
+  e_nacsex:{t:102,l:110},
+  e_prof:{t:111,l:125},
+  e_te:{t:118,l:122},e_email:{t:124,l:110},
+  e_calle:{t:130,l:128},
+  e_nro:{t:138,l:110},e_piso:{t:138,l:138},e_dep:{t:138,l:151},e_cp:{t:138,l:163},
+  e_loc:{t:146,l:110},
+  e_part:{t:154,l:110},e_prov:{t:154,l:165},
+  e_docX:[null,{t:163,l:112},{t:163,l:120},{t:163,l:128},{t:163,l:136},{t:163,l:144},{t:163,l:152}],
+  e_docNro:{t:171,l:110},e_docAut:{t:171,l:149},
+  e_nacDia:{t:179,l:112},e_nacMes:{t:179,l:121},e_nacAnio:{t:179,l:130},
+  e_civX:{S:{t:186,l:134},C:{t:186,l:150},V:{t:186,l:164},D:{t:186,l:177},N:{t:186,l:190}},
+  e_nupcias:{t:186,l:188},e_conyuge:{t:193,l:110},
+  e_inscNro:{t:201,l:110},e_inscF:{t:201,l:128},e_inscL:{t:201,l:137},
+  e_inscDia:{t:201,l:156},e_inscMes:{t:201,l:164},e_inscAnio:{t:201,l:172},
+  // Sección G — Automotor
+  g_dom:{t:217,l:46},
+  g_marca:{t:226,l:20},g_tipo:{t:235,l:20},g_modelo:{t:244,l:20},
+  g_mmot:{t:253,l:20},g_nmot:{t:253,l:76},
+  g_mchas:{t:262,l:20},g_nchas:{t:262,l:76},
+  // H
+  h_si_x:{t:222,l:154},h_no_x:{t:222,l:162},
+  // I
+  i_si_x:{t:244,l:155},i_no_x:{t:244,l:163},
+  i_grado:{t:252,l:151},
+  i_saldo_x:{t:265,l:186},i_precio_x:{t:273,l:186}
+};
+
+// ---- PRINT ----
+function pt(p,v){
+  if(!v)return'';
+  return '<div style="position:absolute;top:'+(p.t+G.oy)+'mm;left:'+(p.l+G.ox)+'mm;font-size:'+G.fz+'pt;font-family:\'Courier New\',monospace;white-space:nowrap;line-height:1;color:#000;">'+v+'</div>';
+}
+function px(p){
+  return '<div style="position:absolute;top:'+(p.t+G.oy)+'mm;left:'+(p.l+G.ox)+'mm;font-size:'+G.fz+'pt;font-family:\'Courier New\',monospace;white-space:nowrap;line-height:1;color:#000;font-weight:600;">X</div>';
+}
+function buildPrint(){
+  var h='<div style="position:relative;width:210mm;height:297mm;overflow:hidden;background:transparent;">';
+  // A
+  h+=pt(P.a_dia,G.a_dia);h+=pt(P.a_mes,G.a_mes);h+=pt(P.a_anio,G.a_anio);
+  h+=pt(P.a_monto,G.a_monto);h+=pt(P.a_dom,G.a_dom);
+  // D — siempre Ente Jurídico (Banco Columbia)
+  h+=pt(P.d_cuit,G.d_cuit);
+  h+=pt(P.d_nombre,G.d_nombre);
+  h+=pt(P.d_act,G.d_act);
+  h+=pt(P.d_te,G.d_te);
+  h+=pt(P.d_calle,G.d_calle);
+  h+=pt(P.d_nro,G.d_nro);h+=pt(P.d_piso,G.d_piso);h+=pt(P.d_dep,G.d_dep);h+=pt(P.d_cp,G.d_cp);
+  h+=pt(P.d_loc,G.d_loc);h+=pt(P.d_part,G.d_part);h+=pt(P.d_prov,G.d_prov);
+  h+=pt(P.d_inscNro,G.d_inscNro);h+=pt(P.d_inscF,G.d_inscF);h+=pt(P.d_inscL,G.d_inscL);
+  h+=pt(P.d_inscDia,G.d_inscDia);h+=pt(P.d_inscMes,G.d_inscMes);h+=pt(P.d_inscAnio,G.d_inscAnio);
+  // E — Deudor
+  h+=pt(P.e_cuit,G.e_cuit);h+=pt(P.e_nombre,G.e_nombre);
+  var ns=[G.e_nac&&('Nac: '+G.e_nac),G.e_sexo&&('Sexo: '+G.e_sexo)].filter(Boolean).join(' / ');
+  h+=pt(P.e_nacsex,ns);
+  h+=pt(P.e_prof,G.e_prof);h+=pt(P.e_te,G.e_te);h+=pt(P.e_email,G.e_email);
+  h+=pt(P.e_calle,G.e_calle);h+=pt(P.e_nro,G.e_nro);h+=pt(P.e_piso,G.e_piso);
+  h+=pt(P.e_dep,G.e_dep);h+=pt(P.e_cp,G.e_cp);
+  h+=pt(P.e_loc,G.e_loc);h+=pt(P.e_part,G.e_part);h+=pt(P.e_prov,G.e_prov);
+  if(!G.e_esEnt){
+    var eidx=parseInt(G.e_docTipo);
+    if(P.e_docX[eidx])h+=px(P.e_docX[eidx]);
+    h+=pt(P.e_docNro,G.e_docNro);h+=pt(P.e_docAut,G.e_docAut);
+    h+=pt(P.e_nacDia,G.e_nacDia);h+=pt(P.e_nacMes,G.e_nacMes);h+=pt(P.e_nacAnio,G.e_nacAnio);
+    if(P.e_civX[G.e_civil])h+=px(P.e_civX[G.e_civil]);
+    if(G.e_civil==='C'||G.e_civil==='N')h+=pt(P.e_nupcias,G.e_nupcias);
+    h+=pt(P.e_conyuge,G.e_conyuge);
+  } else {
+    h+=pt(P.e_inscNro,G.e_inscNro);h+=pt(P.e_inscF,G.e_inscF);h+=pt(P.e_inscL,G.e_inscL);
+    h+=pt(P.e_inscDia,G.e_inscDia);h+=pt(P.e_inscMes,G.e_inscMes);h+=pt(P.e_inscAnio,G.e_inscAnio);
+  }
+  // G
+  h+=pt(P.g_dom,G.a_dom);
+  h+=pt(P.g_marca,G.g_marca);h+=pt(P.g_tipo,G.g_tipo);h+=pt(P.g_modelo,G.g_modelo);
+  h+=pt(P.g_mmot,G.g_mmot);h+=pt(P.g_nmot,G.g_nmot);
+  h+=pt(P.g_mchas,G.g_mchas);h+=pt(P.g_nchas,G.g_nchas);
+  // H
+  h+=(G.h_si==='SI'?px(P.h_si_x):px(P.h_no_x));
+  // I
+  h+=(G.i_claus==='SI'?px(P.i_si_x):px(P.i_no_x));
+  h+=pt(P.i_grado,G.i_grado);
+  h+=(G.i_conc==='saldo'?px(P.i_saldo_x):px(P.i_precio_x));
+  h+='</div>';
+  document.getElementById('f03p').innerHTML=h;
+}
+
+// ---- INPUTS ----
+function upd(el){
+  var v=el.value.toUpperCase();el.value=v;G[el.id]=v;
+  if(el.id==='a_dom')document.getElementById('dom-note').textContent='Dominio: '+v+' (copiado automáticamente en sección G)';
+  buildPrint();
+}
+function updR(k,el){G[k]=el.value;buildPrint();}
+function updRaw(el){G[el.id]=el.value;buildPrint();}
+function updSel(el){G[el.id]=el.value;buildPrint();}
+function updCivil(pre,el){
+  G[pre+'_civil']=el.value;
+  var show=(el.value==='C'||el.value==='N');
+  document.getElementById(pre+'-nup').style.display=show?'':'none';
+  document.getElementById(pre+'-cony').style.display=show?'flex':'none';
+  buildPrint();
+}
+function toggleEnt(pre,el){
+  G[pre+'_esEnt']=el.checked;
+  document.getElementById(pre+'-pf').style.display=el.checked?'none':'';
+  document.getElementById(pre+'-ej').style.display=el.checked?'':'none';
+  buildPrint();
+}
+
+// ---- CALIBRACIÓN ----
+function updCalib(){
+  G.ox=parseFloat(document.getElementById('ox').value);
+  G.oy=parseFloat(document.getElementById('oy').value);
+  G.fz=parseFloat(document.getElementById('fz').value);
+  document.getElementById('lox').textContent=(G.ox>0?'+':'')+G.ox;
+  document.getElementById('loy').textContent=(G.oy>0?'+':'')+G.oy;
+  document.getElementById('lfz').textContent=G.fz;
+  document.getElementById('ox2').value=G.ox;
+  document.getElementById('oy2').value=G.oy;
+  document.getElementById('fz2').value=G.fz;
+  buildPrint();
+}
+function syncCalib(id){
+  document.getElementById(id).value=parseFloat(document.getElementById(id+'2').value);
+  updCalib();
+}
+function toggleCalib(){document.getElementById('calib-panel').classList.toggle('show');}
+
+// ---- PANEL ACREEDOR ----
+function toggleDEdit(){
+  var el=document.getElementById('d-edit');
+  el.classList.toggle('show');
+  // Sincronizar campos con G
+  if(el.classList.contains('show')){
+    ['d_cuit','d_nombre','d_act','d_te','d_calle','d_nro','d_piso','d_dep','d_cp','d_loc','d_part','d_prov',
+     'd_inscNro','d_inscF','d_inscL','d_inscDia','d_inscMes','d_inscAnio'].forEach(function(id){
+      var inp=document.getElementById(id);
+      if(inp)inp.value=G[id]||'';
+    });
+  }
+}
+
+// ---- PANEL GUARDADOS ----
+var LS_KEY='f03_columbia_forms';
+function getAll(){try{return JSON.parse(localStorage.getItem(LS_KEY)||'{}');}catch(e){return{};}}
+function saveAll(obj){localStorage.setItem(LS_KEY,JSON.stringify(obj));}
+function toast(msg,color){
+  var t=document.getElementById('toast');t.textContent=msg;t.style.background=color||'#1a7a3a';
+  t.classList.add('show');setTimeout(function(){t.classList.remove('show');},2200);
+}
+function guardar(){
+  var name=document.getElementById('save-name').value.trim();
+  if(!name){toast('Escribí un nombre','#c0392b');return;}
+  var all=getAll();
+  all[name]={data:JSON.parse(JSON.stringify(G)),fecha:new Date().toLocaleDateString('es-AR')};
+  saveAll(all);
+  document.getElementById('save-name').value='';
+  renderList();
+  toast('💾 Guardado: '+name);
+}
+function cargar(name){
+  var all=getAll();if(!all[name])return;
+  Object.assign(G,all[name].data);
+  applyToForm();
+  document.getElementById('saved-panel').style.display='none';
+  toast('📂 Cargado: '+name,'#1e4492');
+}
+function eliminar(name){
+  if(!confirm('¿Eliminar "'+name+'"?'))return;
+  var all=getAll();delete all[name];saveAll(all);renderList();toast('Eliminado','#c0392b');
+}
+function renderList(){
+  var all=getAll();var keys=Object.keys(all);
+  var el=document.getElementById('saved-list');
+  if(!keys.length){el.innerHTML='<div class="saved-empty">No hay formularios guardados todavía.</div>';return;}
+  el.innerHTML=keys.map(function(k){
+    var f=all[k].fecha||'';
+    return '<div class="saved-item"><span class="saved-item-name">'+k+'</span><span class="saved-item-date">'+f+'</span>'+
+      '<button class="btn-load" onclick="cargar(\''+k.replace(/'/g,"\\'")+'\')">Cargar</button>'+
+      '<button class="btn-del" onclick="eliminar(\''+k.replace(/'/g,"\\'")+'\')">✕</button></div>';
+  }).join('');
+}
+function toggleSaved(){
+  var p=document.getElementById('saved-panel');
+  var show=p.style.display==='none';
+  p.style.display=show?'':'none';
+  if(show)renderList();
+}
+function nuevoForm(){
+  if(!confirm('¿Limpiar el formulario y empezar uno nuevo?'))return;
+  ['a_nro','a_dom','a_monto','a_dia','a_mes','a_anio',
+   'e_cuit','e_nombre','e_nac','e_sexo','e_prof','e_te','e_email','e_calle','e_nro','e_piso','e_dep','e_cp','e_loc','e_part','e_prov',
+   'e_docNro','e_docAut','e_nacDia','e_nacMes','e_nacAnio','e_nupcias','e_conyuge',
+   'e_inscNro','e_inscF','e_inscL','e_inscDia','e_inscMes','e_inscAnio',
+   'g_marca','g_tipo','g_modelo','g_mmot','g_nmot','g_mchas','g_nchas','i_grado'].forEach(function(k){G[k]='';});
+  G.e_esEnt=false;G.e_civil='S';G.e_docTipo='1';G.h_si='NO';G.i_claus='SI';G.i_conc='saldo';
+  applyToForm();
+  toast('Formulario limpio','#555');
+}
+
+// ---- APLICAR G AL FORMULARIO ----
+function applyToForm(){
+  ['a_nro','a_dom','a_monto','a_dia','a_mes','a_anio',
+   'e_cuit','e_nombre','e_nac','e_sexo','e_prof','e_te','e_email','e_calle','e_nro','e_piso','e_dep','e_cp','e_loc','e_part','e_prov',
+   'e_docNro','e_docAut','e_nacDia','e_nacMes','e_nacAnio','e_nupcias','e_conyuge',
+   'e_inscNro','e_inscF','e_inscL','e_inscDia','e_inscMes','e_inscAnio',
+   'g_marca','g_tipo','g_modelo','g_mmot','g_nmot','g_mchas','g_nchas','i_grado'].forEach(function(id){
+    var el=document.getElementById(id);if(el)el.value=G[id]||'';
+  });
+  ['e_docTipo','e_civil'].forEach(function(id){var el=document.getElementById(id);if(el)el.value=G[id]||'';});
+  var cb=document.getElementById('e_esEnt');
+  if(cb){
+    cb.checked=G.e_esEnt;
+    document.getElementById('e-pf').style.display=G.e_esEnt?'none':'';
+    document.getElementById('e-ej').style.display=G.e_esEnt?'':'none';
+  }
+  var cv=G.e_civil;var show=(cv==='C'||cv==='N');
+  var nup=document.getElementById('e-nup');var cony=document.getElementById('e-cony');
+  if(nup)nup.style.display=show?'':'none';
+  if(cony)cony.style.display=show?'flex':'none';
+  document.querySelectorAll('input[name=h_si]').forEach(function(r){r.checked=(r.value===G.h_si);});
+  document.querySelectorAll('input[name=i_claus]').forEach(function(r){r.checked=(r.value===G.i_claus);});
+  document.querySelectorAll('input[name=i_conc]').forEach(function(r){r.checked=(r.value===G.i_conc);});
+  if(G.a_dom)document.getElementById('dom-note').textContent='Dominio: '+G.a_dom+' (copiado automáticamente en sección G)';
+  buildPrint();
+}
+
+// ---- CONSTRUCCIÓN DINÁMICA DEUDOR ----
+function mkEBlock(){
+  return '<div class="row"><div class="fld w-md"><label>CUIL / CUIT</label><input id="e_cuit" placeholder="XX-XXXXXXXX-X" oninput="upd(this)"></div></div>'+
+    '<div class="row"><div class="fld w-full"><label>Apellido y Nombre / Razón Social</label><input id="e_nombre" placeholder="Apellido, Nombre" oninput="upd(this)"></div></div>'+
+    '<div class="row"><div class="fld w-auto"><label>Nacionalidad</label><input id="e_nac" placeholder="Ej: ARGENTINA" oninput="upd(this)"></div><div class="fld w-xs"><label>Sexo</label><input id="e_sexo" placeholder="M/F" oninput="upd(this)"></div></div>'+
+    '<div class="row"><div class="fld w-auto"><label>Profesión / Actividad</label><input id="e_prof" placeholder="Ej: COMERCIANTE" oninput="upd(this)"></div><div class="fld w-md"><label>Teléfono</label><input id="e_te" placeholder="0351-XXXX-XXXX" oninput="upd(this)"></div></div>'+
+    '<div class="row"><div class="fld w-full"><label>Email</label><input id="e_email" placeholder="email@dominio.com" oninput="updRaw(this)"></div></div>'+
+    '<div class="row"><div class="fld w-auto"><label>Calle</label><input id="e_calle" placeholder="Nombre de la calle" oninput="upd(this)"></div><div class="fld w-xs"><label>Número</label><input id="e_nro" placeholder="8682" oninput="upd(this)"></div><div class="fld w-xs"><label>Piso</label><input id="e_piso" placeholder="PB" oninput="upd(this)"></div><div class="fld w-xs"><label>Dep.</label><input id="e_dep" placeholder="A" oninput="upd(this)"></div><div class="fld w-sm"><label>Cód. Postal</label><input id="e_cp" placeholder="5000" oninput="upd(this)"></div></div>'+
+    '<div class="row"><div class="fld w-auto"><label>Localidad</label><input id="e_loc" placeholder="CORDOBA" oninput="upd(this)"></div><div class="fld w-auto"><label>Partido / Departamento</label><input id="e_part" placeholder="CORDOBA" oninput="upd(this)"></div><div class="fld w-md"><label>Provincia</label><input id="e_prov" placeholder="CORDOBA" oninput="upd(this)"></div></div>'+
+    '<label class="chk-row"><input type="checkbox" id="e_esEnt" onchange="toggleEnt(\'e\',this)"> Es Persona Jurídica / Ente</label>'+
+    '<div id="e-pf">'+
+      '<div class="row"><div class="fld w-sm"><label>Tipo doc.</label><select id="e_docTipo" onchange="updSel(this)"><option value="1">1 — DNI</option><option value="2">2 — LE</option><option value="3">3 — LC</option><option value="4">4 — DNI Ext.</option><option value="5">5 — CI</option><option value="6">6 — PASAP</option></select></div><div class="fld w-md"><label>Nº de documento</label><input id="e_docNro" placeholder="Ej: 29475691" oninput="upd(this)"></div><div class="fld w-auto"><label>Autoridad que lo expidió</label><input id="e_docAut" placeholder="Ej: RNP" oninput="upd(this)"></div></div>'+
+      '<div class="row"><div class="fld w-xs"><label>Fecha nac. día</label><input id="e_nacDia" maxlength="2" placeholder="DD" oninput="upd(this)"></div><div class="fld w-xs"><label>Mes</label><input id="e_nacMes" maxlength="2" placeholder="MM" oninput="upd(this)"></div><div class="fld w-xs"><label>Año</label><input id="e_nacAnio" maxlength="4" placeholder="AAAA" oninput="upd(this)"></div><div class="fld w-sm"><label>Estado civil</label><select id="e_civil" onchange="updCivil(\'e\',this)"><option value="S">Soltero/a</option><option value="C">Casado/a</option><option value="V">Viudo/a</option><option value="D">Divorciado/a</option><option value="N">Nupcias</option></select></div><div class="fld w-xs" id="e-nup" style="display:none"><label>Nº nupcias</label><input id="e_nupcias" oninput="upd(this)"></div></div>'+
+      '<div class="row" id="e-cony" style="display:none"><div class="fld w-full"><label>Apellido y nombre del cónyuge</label><input id="e_conyuge" oninput="upd(this)"></div></div>'+
+    '</div>'+
+    '<div id="e-ej" style="display:none;">'+
+      '<div class="row"><div class="fld w-xs"><label>N°</label><input id="e_inscNro" oninput="upd(this)"></div><div class="fld w-xs"><label>F°</label><input id="e_inscF" oninput="upd(this)"></div><div class="fld w-xs"><label>L°</label><input id="e_inscL" oninput="upd(this)"></div></div>'+
+      '<div class="row"><div class="fld w-xs"><label>Día insc.</label><input id="e_inscDia" maxlength="2" oninput="upd(this)"></div><div class="fld w-xs"><label>Mes</label><input id="e_inscMes" maxlength="2" oninput="upd(this)"></div><div class="fld w-xs"><label>Año</label><input id="e_inscAnio" maxlength="4" oninput="upd(this)"></div></div>'+
+    '</div>';
+}
+
+document.getElementById('e-block').innerHTML=mkEBlock();
+buildPrint();
+</script>
+</body>
+</html>
